@@ -17,18 +17,25 @@ from .split_instances import sealed, rgb_read
 def sheet(output, name, panels, bounds, zoom=None):
     x0,y0,x1,y1=bounds
     width,height=x1-x0,y1-y0
-    gap,title=24,42
+    gap,title=36,42
     parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{2*width+gap}" height="{3*(height+title)+2*gap}" viewBox="0 0 {2*width+gap} {3*(height+title)+2*gap}">', '<rect width="100%" height="100%" fill="white"/>']
     for i,(label,path) in enumerate(panels):
         x=(i%2)*(width+gap);y=(i//2)*(height+title+gap)
         encoded=base64.b64encode(path.read_bytes()).decode()
-        parts.append(f'<text x="{x}" y="{y+29}" font-family="sans-serif" font-size="24">({chr(97+i)}) {html.escape(label)}</text>')
+        font=min(24,int(width/(len(label)+4)*1.65))
+        parts.append(f'<text x="{x}" y="{y+29}" font-family="sans-serif" font-size="{font}">({chr(97+i)}) {html.escape(label)}</text>')
         parts.append(f'<image x="{x}" y="{y+title}" width="{width}" height="{height}" href="data:image/png;base64,{encoded}"/>')
         if zoom:
             a,b,c,d=zoom
             parts.append(f'<rect x="{x+a-x0}" y="{y+title+b-y0}" width="{c-a}" height="{d-b}" fill="none" stroke="#ff7800" stroke-width="3"/>')
     parts.append('</svg>')
     (output/f'{name}.svg').write_text('\n'.join(parts),encoding='utf-8')
+    # External PNG references avoid libxml text-node limits in desktop viewers.
+    external='\n'.join(parts)
+    for _,path in panels:
+        encoded=base64.b64encode(path.read_bytes()).decode()
+        external=external.replace('data:image/png;base64,'+encoded,path.name)
+    (output/f'{name}_linked.svg').write_text(external,encoding='utf-8')
 
 
 def main():
