@@ -49,7 +49,7 @@ def select_cases(harmful, correct, domain, size, per_kind):
 
 
 def overlay(rgb, labels, domain):
-    """Display boundaries with a 5-pixel magenta stroke and black contrast halo.
+    """Display boundaries with a restrained cyan stroke without a dark halo.
 
     Rendering only: labels and the scoring domain are never modified.
     """
@@ -64,8 +64,7 @@ def overlay(rgb, labels, domain):
             for x in range(2*radius+1):
                 result |= padded[y:y+h,x:x+w]
         return result
-    image[expand(boundary,3)&domain]=[0,0,0]
-    image[expand(boundary,2)&domain]=[255,0,255]
+    image[expand(boundary,1)&domain]=[0,190,235]
     return image
 
 
