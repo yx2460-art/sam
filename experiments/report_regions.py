@@ -49,9 +49,23 @@ def select_cases(harmful, correct, domain, size, per_kind):
 
 
 def overlay(rgb, labels, domain):
+    """Display boundaries with a 5-pixel magenta stroke and black contrast halo.
+
+    Rendering only: labels and the scoring domain are never modified.
+    """
     image=rgb.copy()
     image[~domain]=(image[~domain].astype(np.float32)*0.2).astype(np.uint8)
-    image[label_boundary(labels)&domain]=[255,255,0]
+    boundary=label_boundary(labels)&domain
+    def expand(mask,radius):
+        padded=np.pad(mask,radius,mode='constant')
+        h,w=mask.shape
+        result=np.zeros_like(mask)
+        for y in range(2*radius+1):
+            for x in range(2*radius+1):
+                result |= padded[y:y+h,x:x+w]
+        return result
+    image[expand(boundary,3)&domain]=[0,0,0]
+    image[expand(boundary,2)&domain]=[255,0,255]
     return image
 
 
