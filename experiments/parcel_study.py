@@ -155,15 +155,20 @@ def choose_pair(run, mask, origin):
 
 
 def main():
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--case',type=Path,default=Path('outputs/region_case2'))
     p.add_argument('--manual',type=Path,default=Path('outputs/region_case2_gap353_addonly_result2'))
     p.add_argument('--scores',type=Path,default=Path('outputs/region_case2_paper_final_eval_v1'))
     a=p.parse_args()
+    try:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot
+    except ModuleNotFoundError as exc:
+        if exc.name != 'matplotlib':
+            raise
+        p.error('Missing matplotlib. Run: python -m pip install "matplotlib>=3.9,<4"')
     m=sealed(a.case/'experiment.json')
     run=Path(m['source_run'])
     manifest=json.loads((run/'manifest.json').read_text())
